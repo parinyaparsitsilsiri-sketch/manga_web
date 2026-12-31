@@ -651,8 +651,9 @@ const webtoonContainer = document.getElementById('webtoonContainer');
 let isWebtoonMode = false;
 
 fitScreenBtn.onclick = () => {
-  readerView.classList.toggle('fit-screen');
-  if (readerView.classList.contains('fit-screen')) {
+  const isFit = readerView.classList.toggle('fit-screen');
+  document.body.classList.toggle('is-fit-screen', isFit);
+  if (isFit) {
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
@@ -661,7 +662,7 @@ fitScreenBtn.onclick = () => {
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
-    fitScreenBtn.textContent = '⛶ Fit Screen';
+    fitScreenBtn.textContent = '⛶ Fit';
   }
 };
 
@@ -678,19 +679,24 @@ readingModeBtn.onclick = () => {
   }
 };
 
-// Swipe left/right to change page in single-page mode
+// Swipe left/right OR up/down to change page in single-page mode
 let touchStartX = 0;
+let touchStartY = 0;
 pageWrapper.addEventListener('touchstart', (e) => {
   touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
 }, { passive: true });
 
 pageWrapper.addEventListener('touchend', (e) => {
-  if (isWebtoonMode || isSelectingArea) return;
-  const diff = e.changedTouches[0].screenX - touchStartX;
-  if (diff < -50 && currentPageIndex < currentPages.length - 1) {
-    nextPageBtn.click();
-  } else if (diff > 50 && currentPageIndex > 0) {
-    prevPageBtn.click();
+  if (isWebtoonMode || isSelectingArea || currentZoom > 1) return;
+  const diffX = e.changedTouches[0].screenX - touchStartX;
+  const diffY = e.changedTouches[0].screenY - touchStartY;
+  if (Math.abs(diffX) > Math.abs(diffY)) {
+    if (diffX < -50 && currentPageIndex < currentPages.length - 1) nextPageBtn.click();
+    else if (diffX > 50 && currentPageIndex > 0) prevPageBtn.click();
+  } else {
+    if (diffY < -50 && currentPageIndex < currentPages.length - 1) nextPageBtn.click();
+    else if (diffY > 50 && currentPageIndex > 0) prevPageBtn.click();
   }
 }, { passive: true });
 
