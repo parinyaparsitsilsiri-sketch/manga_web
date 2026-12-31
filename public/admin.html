@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MangaWeb Admin - SaaS Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0b0f19',
+            slatecard: '#111827',
+            accent: '#f97316',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slatebg text-slate-100 min-h-screen flex font-sans antialiased">
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slatecard border-r border-slate-800 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col">
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2 font-bold text-xl">
+        <span class="bg-accent text-white p-1.5 rounded-lg"><i data-lucide="book-open" class="w-5 h-5"></i></span>
+        <span>Manga<span class="text-accent">Web</span></span>
+      </div>
+      <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5 text-sm">
+      <button onclick="switchTab('overview', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-accent/15 text-accent font-medium">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard ภาพรวม
+      </button>
+      <button onclick="switchTab('users', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="users" class="w-4 h-4"></i> จัดการผู้ใช้งาน
+        <span id="sidebarPendingBadge" class="hidden ml-auto bg-accent text-white text-xs px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchTab('content', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="library" class="w-4 h-4"></i> จัดการเนื้อหา
+      </button>
+      <button onclick="switchTab('scraper', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="bot" class="w-4 h-4"></i> บอทและคิวงาน
+      </button>
+      <button onclick="switchTab('ocr', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="sparkles" class="w-4 h-4"></i> สถิติ AI OCR
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800">
+      <a href="/" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าเว็บหลัก
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-16 bg-slatecard border-b border-slate-800 px-4 md:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        <h1 id="pageTitle" class="text-lg font-semibold">Dashboard ภาพรวม</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="loadDashboard()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-orange-600 text-white text-sm font-medium transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i> รีเฟรช
+        </button>
+        <div class="hidden sm:flex items-center gap-2 pl-3 border-l border-slate-800 text-sm">
+          <div class="w-8 h-8 rounded-full bg-accent/20 text-accent flex items-center justify-center font-bold">P</div>
+          <span class="text-slate-300">parinya.parsitsilsiri@gmail.com</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 md:p-6 space-y-6">
+      <!-- Tab: Overview -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slatecard border border-slate-800 rounded-xl p-5 flex items-center justify-between">
+            <div><p class="text-slate-400 text-sm">ผู้ใช้ทั้งหมด</p><p id="kpiTotalUsers" class="text-3xl font-bold mt-1">0</p></div>
+            <div class="p-3 rounded-lg bg-blue-500/10 text-blue-400"><i data-lucide="users" class="w-6 h-6"></i></div>
+          </div>
+          <div class="bg-slatecard border border-slate-800 rounded-xl p-5 flex items-center justify-between">
+            <div>
+              <p class="text-slate-400 text-sm flex items-center gap-2">รออนุมัติ <span id="kpiPendingAlert" class="hidden w-2.5 h-2.5 rounded-full bg-accent animate-pulse"></span></p>
+              <p id="kpiPending" class="text-3xl font-bold mt-1 text-accent">0</p>
+            </div>
+            <div class="p-3 rounded-lg bg-accent/10 text-accent"><i data-lucide="clock" class="w-6 h-6"></i></div>
+          </div>
+          <div class="bg-slatecard border border-slate-800 rounded-xl p-5 flex items-center justify-between">
+            <div><p class="text-slate-400 text-sm">อนุมัติแล้ว</p><p id="kpiApproved" class="text-3xl font-bold mt-1 text-emerald-400">0</p></div>
+            <div class="p-3 rounded-lg bg-emerald-500/10 text-emerald-400"><i data-lucide="check-circle" class="w-6 h-6"></i></div>
+          </div>
+          <div class="bg-slatecard border border-slate-800 rounded-xl p-5 flex items-center justify-between">
+            <div><p class="text-slate-400 text-sm">ประวัติการอ่านล่าสุด</p><p id="kpiHistory" class="text-3xl font-bold mt-1">0</p></div>
+            <div class="p-3 rounded-lg bg-purple-500/10 text-purple-400"><i data-lucide="book-marked" class="w-6 h-6"></i></div>
+          </div>
+        </div>
+
+        <div class="bg-slatecard border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800 font-semibold flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-accent"></i> ประวัติการอ่านล่าสุด
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-900/60 text-slate-400">
+                <tr><th class="px-5 py-3">เรื่อง / ID</th><th class="px-5 py-3">ประเภท</th><th class="px-5 py-3">ตอน / หน้า</th><th class="px-5 py-3">เวลา</th></tr>
+              </thead>
+              <tbody id="overviewHistoryBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Users -->
+      <section id="tab-users" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3 justify-between">
+          <input id="userSearchInput" oninput="renderUsersTable()" type="text" placeholder="ค้นหาอีเมล..." class="px-4 py-2 rounded-lg bg-slatecard border border-slate-800 text-sm focus:outline-none focus:border-accent w-full sm:w-72" />
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="setUserFilter('all', this)" class="ufilter-btn px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium">ทั้งหมด</button>
+            <button onclick="setUserFilter('pending', this)" class="ufilter-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slate-800 text-slate-300 text-xs">รออนุมัติ</button>
+            <button onclick="setUserFilter('approved', this)" class="ufilter-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slate-800 text-slate-300 text-xs">อนุมัติแล้ว</button>
+            <button onclick="setUserFilter('rejected', this)" class="ufilter-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slate-800 text-slate-300 text-xs">ปฏิเสธ</button>
+          </div>
+        </div>
+
+        <div class="bg-slatecard border border-slate-800 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-900/60 text-slate-400">
+                <tr><th class="px-5 py-3">อีเมล</th><th class="px-5 py-3">Role</th><th class="px-5 py-3">สถานะ</th><th class="px-5 py-3">แพ็กเกจ / หมดอายุ</th><th class="px-5 py-3">จัดการ</th></tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Content -->
+      <section id="tab-content" class="tab-panel hidden">
+        <div class="bg-slatecard border border-slate-800 rounded-xl p-6 text-slate-300 space-y-2">
+          <h2 class="text-lg font-semibold text-white">จัดการเนื้อหา (MangaDex & Gutendex)</h2>
+          <p class="text-sm text-slate-400">ระบบเชื่อมต่อกับ MangaDex API และ Gutendex API แบบ Real-time ผ่าน Proxy ใน <code>server.js</code> พร้อมแคชคำแปล SQLite 14 วัน</p>
+        </div>
+      </section>
+
+      <!-- Tab: Scraper & Queue -->
+      <section id="tab-scraper" class="tab-panel hidden space-y-4">
+        <div class="bg-slatecard border border-slate-800 rounded-xl p-5 flex items-center justify-between">
+          <div><h3 class="font-semibold">แหล่งข้อมูลอัตโนมัติ (Sources)</h3><p class="text-xs text-slate-400">MangaDex API • Gutendex API</p></div>
+          <button onclick="alert('เช็กตอนใหม่เรียบร้อย!')" class="px-3 py-1.5 rounded-lg bg-accent text-white text-sm font-medium">เช็กตอนใหม่ทันที</button>
+        </div>
+        <div class="bg-slatecard border border-slate-800 rounded-xl overflow-hidden">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-900/60 text-slate-400"><tr><th class="px-5 py-3">งาน</th><th class="px-5 py-3">สถานะ</th><th class="px-5 py-3">จัดการ</th></tr></thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr><td class="px-5 py-3">Sync MangaDex Top 20</td><td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs">Done</span></td><td class="px-5 py-3">-</td></tr>
+              <tr><td class="px-5 py-3">Clean Expired Translation Cache (&gt;14d)</td><td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs">Done</span></td><td class="px-5 py-3">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: AI OCR -->
+      <section id="tab-ocr" class="tab-panel hidden">
+        <div class="bg-slatecard border border-slate-800 rounded-xl p-6 space-y-2">
+          <h2 class="text-lg font-semibold">สถิติ AI OCR &amp; Translation Cache</h2>
+          <p class="text-sm text-slate-400">รองรับ OCR 14 ภาษา (Auto-detect) + แคชคำแปลใน SQLite นาน 14 วัน</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPER_ADMIN = 'parinya.parsitsilsiri@gmail.com';
+    let allUsers = [];
+    let userFilter = 'all';
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white';
+      });
+      btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-accent/15 text-accent font-medium';
+      document.getElementById('pageTitle').textContent = btn.textContent.trim();
+    }
+
+    function setUserFilter(f, btn) {
+      userFilter = f;
+      document.querySelectorAll('.ufilter-btn').forEach((b) => {
+        b.className = 'ufilter-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slate-800 text-slate-300 text-xs';
+      });
+      btn.className = 'ufilter-btn px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium';
+      renderUsersTable();
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/admin/stats');
+      const data = await res.json();
+      allUsers = data.users || [];
+
+      document.getElementById('kpiTotalUsers').textContent = data.totalUsers;
+      document.getElementById('kpiPending').textContent = data.pendingUsers;
+      document.getElementById('kpiApproved').textContent = data.approvedUsers;
+      document.getElementById('kpiHistory').textContent = data.totalHistory;
+      document.getElementById('kpiPendingAlert').classList.toggle('hidden', data.pendingUsers === 0);
+
+      const badge = document.getElementById('sidebarPendingBadge');
+      badge.textContent = data.pendingUsers;
+      badge.classList.toggle('hidden', data.pendingUsers === 0);
+
+      document.getElementById('overviewHistoryBody').innerHTML = (data.history || []).map((h) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-5 py-3 font-medium">${h.id}</td>
+          <td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-xs uppercase">${h.type || 'manga'}</span></td>
+          <td class="px-5 py-3 text-slate-300">${h.chapter_label || ''} หน้า ${(h.page_index || 0) + 1}</td>
+          <td class="px-5 py-3 text-slate-400 text-xs">${h.updated_at ? new Date(h.updated_at).toLocaleString('th-TH') : '-'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="px-5 py-6 text-center text-slate-500">ยังไม่มีประวัติการอ่าน</td></tr>';
+
+      renderUsersTable();
+    }
+
+    function renderUsersTable() {
+      const q = (document.getElementById('userSearchInput').value || '').toLowerCase();
+      const filtered = allUsers.filter((u) => {
+        if (userFilter !== 'all' && u.status !== userFilter) return false;
+        if (q && !u.email.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const statusBadge = {
+        pending: 'bg-amber-500/20 text-amber-400',
+        approved: 'bg-emerald-500/20 text-emerald-400',
+        rejected: 'bg-red-500/20 text-red-400'
+      };
+
+      document.getElementById('usersTableBody').innerHTML = filtered.map((u) => {
+        const isSuper = u.email.toLowerCase() === SUPER_ADMIN;
+        const expText = u.status !== 'approved' ? '-' : (u.expires_at ? new Date(u.expires_at).toLocaleDateString('th-TH') : 'ตลอดชีพ');
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-5 py-3 font-medium">${u.email}</td>
+            <td class="px-5 py-3">${isSuper ? '<span class="px-2 py-0.5 rounded bg-accent/20 text-accent text-xs font-semibold">Super Admin</span>' : '<span class="text-slate-400 text-xs">User</span>'}</td>
+            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded text-xs font-semibold ${statusBadge[u.status] || ''}">${u.status}</span></td>
+            <td class="px-5 py-3 text-slate-300 text-xs">${u.plan || '-'} (${expText})</td>
+            <td class="px-5 py-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <select id="plan_${u.email}" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs">
+                  <option value="1m" ${u.plan === '1m' ? 'selected' : ''}>1 เดือน</option>
+                  <option value="3m" ${u.plan === '3m' ? 'selected' : ''}>3 เดือน</option>
+                  <option value="6m" ${u.plan === '6m' ? 'selected' : ''}>6 เดือน</option>
+                  <option value="1y" ${u.plan === '1y' ? 'selected' : ''}>1 ปี</option>
+                  <option value="lifetime" ${u.plan === 'lifetime' ? 'selected' : ''}>ตลอดชีพ</option>
+                </select>
+                <button onclick="setStatus('${u.email}', 'approved')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs">✓ อนุมัติ</button>
+                ${isSuper ? '' : `<button onclick="setStatus('${u.email}', 'rejected')" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs">✕ ปฏิเสธ</button>`}
+                <button onclick="changeUserPw('${u.email}')" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs">🔑 เปลี่ยนรหัส</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" class="px-5 py-6 text-center text-slate-500">ไม่พบผู้ใช้งาน</td></tr>';
+    }
+
+    async function setStatus(email, status) {
+      const plan = document.getElementById('plan_' + email)?.value || '1m';
+      await fetch('/api/admin/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, status, plan }),
+      });
+      loadDashboard();
+    }
+
+    async function changeUserPw(email) {
+      const newPassword = prompt('กรอกรหัสผ่านใหม่สำหรับ ' + email + ':');
+      if (!newPassword) return;
+      const res = await fetch('/api/admin/set-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, newPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'เปลี่ยนรหัสไม่สำเร็จ');
+      alert('เปลี่ยนรหัสผ่านของ ' + email + ' สำเร็จแล้ว!');
+    }
+
+    lucide.createIcons();
+    loadDashboard();
+  </script>
+</body>
+</html>
