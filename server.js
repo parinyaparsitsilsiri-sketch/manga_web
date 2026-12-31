@@ -58,6 +58,11 @@ db.prepare(`
   ON CONFLICT(email) DO UPDATE SET status = 'approved', plan = 'lifetime', expires_at = NULL, password_hash = excluded.password_hash
 `).run(SUPER_ADMIN_EMAIL, hashPassword('JasmiN2005n#'), Date.now());
 
+db.prepare(`
+  INSERT INTO users (email, status, plan, expires_at, password_hash, created_at) VALUES (?, 'approved', 'lifetime', NULL, ?, ?)
+  ON CONFLICT(email) DO NOTHING
+`).run('adsajan@gmail.com', hashPassword('JasmiN2005n#'), Date.now());
+
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
