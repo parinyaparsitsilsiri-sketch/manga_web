@@ -650,9 +650,16 @@ const webtoonContainer = document.getElementById('webtoonContainer');
 
 let isWebtoonMode = false;
 
+const fitMenuToggleBtn = document.getElementById('fitMenuToggleBtn');
+fitMenuToggleBtn.onclick = () => {
+  document.body.classList.toggle('show-fit-toolbar');
+};
+
 fitScreenBtn.onclick = () => {
   const isFit = readerView.classList.toggle('fit-screen');
   document.body.classList.toggle('is-fit-screen', isFit);
+  document.body.classList.remove('show-fit-toolbar');
+  fitMenuToggleBtn.classList.toggle('hidden', !isFit);
   if (isFit) {
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
