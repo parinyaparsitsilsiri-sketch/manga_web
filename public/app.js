@@ -898,9 +898,9 @@ function checkAuth() {
     loginOverlay.classList.add('hidden');
     userBadge.classList.remove('hidden');
     const isAdmin = email.toLowerCase() === 'parinya.parsitsilsiri@gmail.com';
-    userEmailLabel.innerHTML = isAdmin
-      ? `${email} <a href="/admin.html" style="color:#10b981;margin-left:6px;text-decoration:none;font-weight:700;">[⚙ Admin]</a>`
-      : email;
+    userEmailLabel.textContent = email;
+    const adminBtn = document.getElementById('adminLinkBtn');
+    if (adminBtn) adminBtn.classList.toggle('hidden', !isAdmin);
   } else {
     loginOverlay.classList.remove('hidden');
     userBadge.classList.add('hidden');
